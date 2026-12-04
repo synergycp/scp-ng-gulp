@@ -35,6 +35,7 @@
     "gulp-sass": "^6.0.1",
     "gulp-uglify": "^3.0.2",
     "lodash": "^4.18.1",
+    "picomatch": "^4.0.7",
     "sass": "~1.99.0"
   },
   "scripts": {

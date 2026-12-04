@@ -3,6 +3,7 @@
 var path = require("path");
 var gulp = require("./settings").gulp;
 var $ = require("gulp-load-plugins")();
+var util = require("./util");
 
 module.exports = createVersions;
 
@@ -45,6 +46,12 @@ gulp.task(
     // inject public manifest into app.js file
     return gulp
       .src(["./public/files-versions-manifest.js", build.scripts + "/app.js"])
+      .pipe(
+        util.keepGlobOrder([
+          "./public/files-versions-manifest.js",
+          build.scripts + "/app.js",
+        ])
+      )
       .pipe($.concat(build.scripts + "/app.js"))
       .pipe(gulp.dest("./", { overwrite: true }));
   })

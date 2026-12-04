@@ -20,6 +20,7 @@ function vendor(options) {
 
     return gulp
       .src(options.src, {sourcemaps: true})
+      .pipe(util.keepGlobOrder(options.src))
       .pipe($.expectFile(options.src))
 
       .pipe(jsFilter)

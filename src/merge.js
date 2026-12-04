@@ -1,4 +1,5 @@
 var $ = require('gulp-load-plugins')();
+var util = require('./util');
 var gulp = require('./settings').gulp;
 
 module.exports = merge;
@@ -14,6 +15,7 @@ function merge(options) {
 
     return gulp
       .src(options.src, {sourcemaps: true})
+      .pipe(util.keepGlobOrder(options.src))
 
       .pipe(jsFilter)
         .pipe($.concat(options.js))

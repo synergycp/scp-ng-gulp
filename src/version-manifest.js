@@ -1,6 +1,7 @@
 var _ = require("lodash");
 var gulp = require("./settings").gulp;
 var $ = require("gulp-load-plugins")();
+var util = require("./util");
 function genPrependManifest(ngModule, pkg) {
   var addMethod = pkg ? 'addForPackage("' + pkg + '",' : "add(";
   return (
@@ -66,6 +67,7 @@ function versionManifest(optionOverrides) {
     // inject public manifest into app.js file
     return gulp
       .src([manifestTempFile, mainJSFile])
+      .pipe(util.keepGlobOrder([manifestTempFile, mainJSFile]))
       .pipe($.concat(mainJSFile))
       .pipe(gulp.dest("./", { overwrite: true }));
   });

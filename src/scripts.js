@@ -10,6 +10,7 @@ function app(options) {
   return function() {
     return gulp
       .src(options.src, {sourcemaps: true})
+      .pipe(util.keepGlobOrder(options.src))
 
       .pipe($.concat(options.dest))
       .pipe($.ngAnnotatePatched())
