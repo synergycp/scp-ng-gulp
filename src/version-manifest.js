@@ -41,7 +41,7 @@ function versionManifest(optionOverrides) {
   gulp.task("public-manifest", function () {
     // create manifest that will be used on client side
     return gulp
-      .src(options.files)
+      .src(options.files, { encoding: false })
       .pipe(
         $.revAll.revision({
           includeFilesInManifest: fileExtensionWhitelist,

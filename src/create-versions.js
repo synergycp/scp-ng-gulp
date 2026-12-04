@@ -22,7 +22,7 @@ gulp.task("public-manifest", function () {
       "!./public/app/css/*.css",
       "!./public/app/js/*.js",
       "./public/**/*.*",
-    ])
+    ], { encoding: false })
     .pipe(
       $.revAll.revision({
         includeFilesInManifest: [".html", ".json", ".js", ".css"],

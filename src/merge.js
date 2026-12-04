@@ -1,8 +1,5 @@
-var util = require('./util');
-var settings = require('./settings');
 var $ = require('gulp-load-plugins')();
 var gulp = require('./settings').gulp;
-var _ = require('lodash');
 
 module.exports = merge;
 
@@ -16,19 +13,17 @@ function merge(options) {
     });
 
     return gulp
-      .src(options.src)
+      .src(options.src, {sourcemaps: true})
 
-      .pipe($.sourcemaps.init({loadMaps: true,  largeFile: true}))
       .pipe(jsFilter)
         .pipe($.concat(options.js))
-      .pipe(jsFilter.restore())
+      .pipe(jsFilter.restore)
 
       .pipe(cssFilter)
         .pipe($.concat(options.css))
-      .pipe(cssFilter.restore())
+      .pipe(cssFilter.restore)
 
-      .pipe($.sourcemaps.write('./'))
-      .pipe(gulp.dest(options.dest))
+      .pipe(gulp.dest(options.dest, {sourcemaps: '.'}))
       ;
   };
 }
