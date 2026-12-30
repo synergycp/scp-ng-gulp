@@ -9,22 +9,18 @@ module.exports = {
 function app(options) {
   return function() {
     return gulp
-      .src(options.src)
+      .src(options.src, {sourcemaps: true})
+      .pipe(util.keepGlobOrder(options.src))
 
-      .pipe($.jsvalidate())
-      .on('error', util.error)
-
-      .pipe($.sourcemaps.init({loadMaps: true}))
       .pipe($.concat(options.dest))
-      .pipe($.ngAnnotate())
+      .pipe($.ngAnnotatePatched())
       .on('error', util.error)
 
       .pipe($.uglify({
-        preserveComments: 'some',
+        output: {comments: 'some'},
       }))
       .on('error', util.error)
-      .pipe($.sourcemaps.write('./'))
-      .pipe(gulp.dest('./'))
+      .pipe(gulp.dest('./', {sourcemaps: '.'}))
       ;
   };
 }
