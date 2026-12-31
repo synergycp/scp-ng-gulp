@@ -1,6 +1,8 @@
 var util = require('./util');
 var $ = require('gulp-load-plugins')();
 var _ = require('lodash');
+var sass = require('gulp-sass')(require('sass'));
+var cssnano = require('cssnano');
 var reload = require('./sync').reload;
 var settings = require('./settings');
 var gulp = settings.gulp;
@@ -13,17 +15,10 @@ module.exports = {
 function add(options) {
   return function () {
     options = _.defaults({}, options, {
-      sourceMaps: settings.useSourceMaps,
-      cssNano: {
-        safe: true,
-        discardUnused: false, // no remove @font-face
-        reduceIdents: false // no change on @keyframes names
-      },
-      compass: {
-        project: settings.dir,
-        css: options.dest,
-        sass: options.base,
-        image: options.image,
+      sass: {
+        includePaths: [options.base],
+        quietDeps: true,
+        silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'slash-div', 'if-function'],
       },
     });
 
@@ -33,23 +28,27 @@ function add(options) {
       return path;
     });
 
+    // base keeps sub-folders (e.g. themes/) in the output, as compass did.
+    var srcOptions = {sourcemaps: !!options.useSourceMaps};
+    if (options.base) {
+      srcOptions.base = options.base;
+    }
+
     util.log('Building application styles..');
 
     return gulp
-      .src(options.src)
+      .src(options.src, srcOptions)
 
-      .pipe($.if(options.useSourceMaps, $.sourcemaps.init()))
-      .pipe($.compass(options.compass))
+      .pipe(sass(options.sass))
       .on('error', util.error)
 
       .pipe($.if(options.rtl, $.rtlcss()))
 
-      .pipe($.if(settings.isProduction, $.cssnano(options.cssNano)))
-      .pipe($.if(options.useSourceMaps, $.sourcemaps.write()))
+      .pipe($.if(settings.isProduction, $.postcss([cssnano()])))
 
       .pipe($.if(options.rtl, addRtlSuffix))
 
-      .pipe(gulp.dest(options.dest))
+      .pipe(gulp.dest(options.dest, {sourcemaps: !!options.useSourceMaps}))
       .pipe(reload({
         stream: true,
       }))

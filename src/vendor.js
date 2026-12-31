@@ -1,21 +1,13 @@
-var util = require('./util');
 var settings = require('./settings');
 var $ = require('gulp-load-plugins')();
+var cssnano = require('cssnano');
 var gulp = require('./settings').gulp;
-var reload = require('./sync').reload;
 var _ = require('lodash');
+var util = require('./util');
 
 module.exports = vendor;
 
 function vendor(options) {
-  options = _.defaults({}, options, {
-    cssNano: {
-      safe: true,
-      discardUnused: false, // no remove @font-face
-      reduceIdents: false // no change on @keyframes names
-    },
-  });
-
   return function () {
     util.log('Copying base vendor assets..');
 
@@ -27,22 +19,21 @@ function vendor(options) {
     });
 
     return gulp
-      .src(options.src)
+      .src(options.src, {sourcemaps: true})
+      .pipe(util.keepGlobOrder(options.src))
       .pipe($.expectFile(options.src))
 
       .pipe(jsFilter)
-        .pipe($.sourcemaps.init({loadMaps: true}))
         .pipe($.concat(options.dest.js))
         .pipe($.if(settings.isProduction, $.uglify()))
-        .pipe($.sourcemaps.write('./'))
-        .pipe(gulp.dest(options.dest.dirJs))
-      .pipe(jsFilter.restore())
+        .pipe(gulp.dest(options.dest.dirJs, {sourcemaps: '.'}))
+      .pipe(jsFilter.restore)
 
       .pipe(cssFilter)
         .pipe($.concat(options.dest.css))
-        .pipe($.cssnano(options.cssNano))
+        .pipe($.postcss([cssnano()]))
         .pipe(gulp.dest(options.dest.dirCss))
-      .pipe(cssFilter.restore())
+      .pipe(cssFilter.restore)
       ;
   };
 }
